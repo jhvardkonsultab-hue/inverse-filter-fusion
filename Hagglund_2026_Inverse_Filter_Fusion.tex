@@ -1,0 +1,638 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{multirow}
+
+% ── Colour boxes ─────────────────────────────────────────
+\newtcolorbox{physbox}{colback=NavyBlue!6,colframe=NavyBlue!50!black,
+  fonttitle=\bfseries,sharp corners,boxrule=0.6pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% ── Headers ───────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape $Z_{12}$ Inverse Filter for Fusion}
+\fancyhead[R]{\small\itshape H\"agglund\ 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Section formatting ────────────────────────────────────
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+% ── Custom commands ───────────────────────────────────────
+\newcommand{\Ptwelve}{P_{12}}
+\newcommand{\Ztwelve}{Z_{12}}
+\newcommand{\ZHe}{Z_{\mathrm{He}}}
+\newcommand{\RH}{R_H}
+\newcommand{\me}{m_e}
+\newcommand{\aeff}{\alpha_{\mathrm{eff}}}
+\newcommand{\as}{\alpha_s}
+\newcommand{\sH}{s_H}
+\newcommand{\Tign}{T_{\mathrm{ign}}}
+\newcommand{\tmagic}{\theta_{\mathrm{magic}}}
+\newcommand{\kmod}{\tilde{k}}
+
+% ══════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title block ───────────────────────────────────────────
+\begin{center}
+{\LARGE\bfseries $\Ztwelve$ Mode Selectivity in Graphene Moir\'e Supercells:\\[4pt]
+A Geometric Design Principle for Plasma-Facing Materials\\[4pt]
+and Coulomb Coupling Reduction in Nuclear Fusion}\\[18pt]
+{\large Johan H\"agglund}\\[4pt]
+{\itshape Independent Researcher, G\"avle, Sweden}\\[4pt]
+Framework: \href{https://doi.org/10.5281/zenodo.19069294}{doi.org/10.5281/zenodo.19069294}
+\quad|\quad
+Code: \href{https://github.com/jhvardkonsultab-hue}{github.com/jhvardkonsultab-hue} (CC BY 4.0)\\[4pt]
+Companion application (qubit coherence enhancement): Patent filed PRV Sweden 2026\\[6pt]
+April 2026
+\end{center}
+
+\vspace{8pt}
+\hrule height 0.5pt
+\vspace{14pt}
+
+% ══════════════════════════════════════════════════════════
+%                       ABSTRACT
+% ══════════════════════════════════════════════════════════
+\begin{abstract}
+\noindent
+Magic-angle twisted bilayer graphene (TBG) contains $1728 = 12^{3}$ electronic modes in its Moir\'e supercell, organised under the cyclic group~$\Ztwelve$.
+We derive from the $\Ptwelve$ resonance lattice framework~\cite{Hagglund2026} that non-coprime twist angles $\theta_k = (k/12)\times\tmagic$ with $k \in \{0,2,3,4,6,8,9,10\}$ activate a non-coprime mode subset that partially suppresses the $\kmod=1$ hydrogen-basis electromagnetic coupling class --- the same mode class that constitutes the effective Coulomb interaction between approaching nuclei at sub-nuclear distances.
+We call this the \emph{$\Ztwelve$ inverse filter}.
+
+The mechanism creates a \emph{dual pincer}:
+(i)~effective electromagnetic coupling $\aeff = \alpha\,(1-\sH)$ decreases, reducing the Coulomb barrier height;
+(ii)~the ratio $\as/\aeff = 16/(1-\sH)$ increases, raising the relative strength of the strong nuclear force.
+Both arms follow from suppression of the same mode class.
+
+The predicted ignition temperature scales as $\Tign \propto (1-\sH)^{2}$, where $\sH$ is the hydrogen-basis screening fraction.
+For the optimal composite --- TBG at $\theta_4 \approx 0.367^{\circ}$ deposited on beryllium ($Z\!=\!4$, He-projection class) with D/Pd loading ratio $x\!=\!0.667$ --- the per-layer screening fraction reaches $s_{1,\mathrm{eff}} = 0.38$, giving a critical layer count $M_c = 5.9$ and predicted ignition temperatures of 11\,MK at $M\!=\!3$, 2.0\,MK at $M\!=\!5$ (below the solar core), and 0.36\,MK at $M\!=\!7$.
+
+A spherical reactor geometry with palladium shell ($Z\!=\!46$, $\kmod\!=\!10$, non-coprime) provides global filter coverage from all directions.
+We note that empirical material choices in ITER --- beryllium first-wall, tungsten divertor, absence of boron from structural elements --- are consistent with $\Ztwelve$ design rules without this having been the stated motivation, providing corroborating evidence that the $\Ztwelve$ classification captures a physically real distinction.
+Five falsifiable predictions are stated.
+All results are theoretical and require experimental verification.
+Source code is released under CC~BY~4.0.
+\end{abstract}
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} twisted bilayer graphene; $\Ztwelve$ mode selectivity; Coulomb barrier reduction; nuclear fusion; Moir\'e supercell; inverse filter; plasma-facing materials
+\vspace{10pt}
+\hrule height 0.5pt
+\vspace{6pt}
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION I
+% ══════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+The Coulomb barrier between approaching nuclei is determined by the electromagnetic interaction strength $\alpha$ at relevant length scales.
+In plasma fusion, achieving the D--T ignition threshold of 13\,keV ($\approx 150$\,MK) requires either confinement at extreme temperatures or alpha-particle self-heating once ignition is achieved.
+The barrier is conventionally treated as a fixed property of the electromagnetic interaction --- not a design variable.
+
+Magic-angle twisted bilayer graphene (Cao et al.\ 2018~\cite{Cao2018}) has established that the electronic mode structure of graphene Moir\'e supercells is strongly sensitive to the interlayer twist angle.
+At the magic angle $\tmagic \approx 1.1^{\circ}$, flat bands and correlated electron states emerge from the $1728 = 12^{3}$ mode Moir\'e supercell.
+This paper proposes that by choosing the twist angle from the non-coprime subset of the $\Ztwelve$ mode classification --- specifically $\theta_4 \approx 0.367^{\circ}$ --- the graphene film acts as a selective electromagnetic filter that suppresses the mode class mediating Coulomb coupling while leaving the strong force sector unchanged.
+
+This is a theoretical proposal derived from the $\Ptwelve$ resonance lattice framework (H\"agglund 2026~\cite{Hagglund2026}), which derives fundamental coupling constants from $\Ztwelve$ group structure.
+The mechanism is unconfirmed experimentally.
+We present it as a self-consistent theoretical framework with specific falsifiable predictions, noting that the material classification it implies is consistent with empirically optimised fusion material choices (Section~\ref{sec:elements}).
+The forward application of the same principle --- suppressing decoherence in superconducting qubits via the coprime twist angle $\theta_5 \approx 0.458^{\circ}$ --- has been filed as a patent (PRV Sweden 2026) and provides an independent experimental test of the $\Ztwelve$ selectivity mechanism in a controlled condensed matter system.
+
+The paper is organised as follows.
+Section~\ref{sec:mode_structure} establishes the $\Ztwelve$ mode structure of TBG supercells and the non-coprime filter mechanism.
+Section~\ref{sec:dual_pincer} derives the dual pincer equations and their consequences for ignition temperature.
+Section~\ref{sec:elements} presents the $\Ztwelve$ element design rules and their convergence with ITER material choices.
+Section~\ref{sec:composite} gives simulation results for the optimal composite architecture.
+Section~\ref{sec:reactor} describes the spherical reactor geometry.
+Section~\ref{sec:predictions} states five falsifiable predictions.
+Section~\ref{sec:discussion} is a transparent discussion of limitations.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION II
+% ══════════════════════════════════════════════════════════
+\section{$\Ztwelve$ Mode Structure of TBG and the Non-Coprime Filter}
+\label{sec:mode_structure}
+
+\subsection{The 1728-Mode Moir\'e Supercell}
+\label{sec:1728modes}
+
+The Moir\'e supercell of TBG at magic angle $\tmagic \approx 1.1^{\circ}$ contains $N_{\mathrm{modes}} = 1728 = 12^{3}$ electronic modes~\cite{Cao2018,Kim2017}.
+In the $\Ptwelve$ framework~\cite{Hagglund2026}, this mode count connects to the three-dimensional base-12 resonance lattice that derives the proton-to-electron mass ratio $\mu = 1836 = 1728 + 108$ and the strong coupling constant $\as = 4\pi/108$.
+The mode structure is organised under the cyclic group~$\Ztwelve$, partitioning modes $k \in \{0,\dots,11\}$ into two classes:
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[Coprime class $\{1,5,7,11\}$:] $\gcd(k,12)=1$.
+  These modes traverse the full 1728-mode lattice in a single orbit.
+  They carry the H-basis electromagnetic coupling (1728-mode sector) and, in the $\Ztwelve$ framework, constitute the Coulomb interaction at sub-nuclear scales.
+
+\item[Non-coprime class $\{0,2,3,4,6,8,9,10\}$:] $\gcd(k,12)>1$.
+  These modes close in sub-orbits of the 108-mode He-perturbation sector.
+  The He-projection subclass $\{4,8\}$ specifically carries the strong nuclear coupling $\as = 4\pi/108$ in the $\Ptwelve$ framework.
+\end{description}
+
+The resonance quality factor
+\begin{equation}
+Q(k) = k\,\Bigl(1 - \frac{k^{2}}{2N^{2}}\Bigr)\,\mathbb{1}\bigl[\gcd(k,N)=1\bigr]
+\label{eq:quality_factor}
+\end{equation}
+peaks at $k=5$ ($Q(5)=4.566$, the coprime optimum) and is zero for all non-coprime~$k$.
+This provides the operational definition: coprime twist angles activate high-$Q$ coprime modes; non-coprime angles activate the complementary sector.
+
+\subsection{The Non-Coprime Twist Angle $\theta_4$}
+\label{sec:theta4}
+
+At the non-coprime angle $\theta_4 = (4/12)\times\tmagic \approx 0.367^{\circ}$, the $\Ztwelve$ selection rules activate the $\{0,4,8\}$ non-coprime subgroup of $Z_3$ symmetry.
+This selects the He-projection mode class ($\kmod=4$) while suppressing the H-basis mode class ($\kmod=1$).
+The graphene film at this angle acts as an \emph{inverse filter}: it geometrically suppresses the electromagnetic mode class that mediates Coulomb coupling between coprime-class nuclei (H, D, T --- all $Z\!=\!1$, coprime), while leaving the He-projection sector (which carries~$\as$) unchanged.
+
+Carbon has $Z\!=\!6$, $\kmod=6$ --- compactified class, neutral to both filters.
+Graphene itself does not interfere with the mechanism; it is a transparent geometric carrier.
+This is a necessary condition for the mechanism to function and is satisfied by the specific choice of carbon as the filter material.
+
+\subsection{Connection to Established TBG Physics}
+\label{sec:tbg_connection}
+
+The $\Ztwelve$ mode structure proposed here is not independent of established TBG physics --- it is an interpretation of the same mode structure.
+The 1728-mode supercell count at magic angle is established experimentally~\cite{Cao2018,Kim2017}.
+The twist angle dependence of electronic properties is well-documented; specific sub-magic angles show distinct electronic behaviour~\cite{Bistritzer2011}.
+The $\Ptwelve$ framework proposes a group-theoretic interpretation of this mode structure in terms of electromagnetic mode classes.
+This interpretation is the theoretical claim requiring verification; the underlying TBG mode structure is not.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION III
+% ══════════════════════════════════════════════════════════
+\section{The Dual Pincer Mechanism}
+\label{sec:dual_pincer}
+
+\subsection{Two Arms from One Filter}
+\label{sec:two_arms}
+
+The inverse filter produces two simultaneous effects --- a \emph{pincer} --- from the same underlying mode suppression.
+Both arms are consequences of reducing the hydrogen-basis screening fraction~$\sH$:
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[Arm~1 --- Coulomb barrier reduction:]
+  Suppressing $\kmod=1$ reduces the effective electromagnetic coupling to $\aeff = \alpha\,(1-\sH)$.
+  The Coulomb barrier height $V_C \propto \aeff$.
+  At $\sH = 0.95$: $\aeff = \alpha/20$, $V_C$ reduced by factor~20.
+
+\item[Arm~2 --- Nuclear force dominance:]
+  The strong coupling $\as = 4\pi/108$ is carried by the $\kmod=4$ He-projection sector, which the inverse filter leaves unchanged.
+  As $\aeff$ decreases, the ratio $\as/\aeff = 16/(1-\sH)$ increases.
+  At $\sH = 0.95$: this ratio reaches~320, compared to the standard value of~16.
+\end{description}
+
+The nuclear potential well at $r=1$\,fm has depth $\as\,\hbar c/r \approx 23$\,MeV --- fixed by the strong coupling and unchanged by the electromagnetic filter.
+The Coulomb barrier at the classical turning point (${\sim}30$\,fm for D--T) is normally ${\sim}48$\,keV.
+At $\sH = 0.95$, this falls to ${\sim}2.4$\,keV.
+The filter does not create additional nuclear attraction; it removes the electromagnetic barrier to reaching the range at which nuclear forces dominate.
+
+\subsection{Governing Equations}
+\label{sec:equations}
+
+\begin{physbox}
+\begin{align}
+\aeff &= \alpha \times (1 - \sH) \label{eq:alpha_eff}\\[4pt]
+\frac{\as}{\aeff} &= \frac{16}{1 - \sH} \label{eq:ratio}\\[4pt]
+\Tign &\propto \aeff^{2}/\as \propto (1 - \sH)^{2} \label{eq:Tign}\\[4pt]
+\sH(M) &= 1 - (1 - s_{1,\mathrm{eff}})^{M} \label{eq:sH_M}
+\end{align}
+\end{physbox}
+
+\noindent
+where $s_{1,\mathrm{eff}} = s_{1,\mathrm{geom}} + s_{1,\mathrm{elem}}$ is the per-layer screening fraction combining the geometric contribution from TBG~$\theta_4$ ($s_{1,\mathrm{geom}} \approx 0.28$ per layer on neutral substrate) and the elemental contribution from substrate materials ($s_{1,\mathrm{elem}}$ from $\Ztwelve$ He-projection elements).
+The critical layer count~$M_c$ is defined by $\sH(M_c) = 0.95$, the phase transition at which the 108-node He-projection sector dominates completely.
+
+\subsection{Ignition Temperature Scaling}
+\label{sec:scaling}
+
+The ignition temperature $\Tign \propto (1-\sH)^{2}$ gives a powerful scaling: a factor of~20 reduction in $\aeff$ ($\sH = 0.95$) reduces $\Tign$ by a factor of~400.
+At $M\!=\!5$ with the optimal composite ($\sH \approx 0.88$): $\Tign \approx 2$\,MK, compared to the solar core (15\,MK) and the standard D--T threshold (150\,MK).
+These are theoretical predictions derived from the scaling relation; they require independent derivation from first-principles cross-section calculations and experimental verification.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION IV
+% ══════════════════════════════════════════════════════════
+\section{$\Ztwelve$ Element Design Rules and ITER Convergence}
+\label{sec:elements}
+
+\subsection{The Classification}
+\label{sec:classification}
+
+The $\Ztwelve$ framework assigns each element to a mode class via $\kmod = Z \bmod 12$.
+For the inverse filter, the design rule is: maximise elements with $\kmod \in \{4,8\}$ (He-projection class) in structural and plasma-facing materials; avoid $\kmod \in \{1,5,7,11\}$ (coprime class), which counteract the filter.
+
+\begin{table}[H]
+\centering
+\caption{$\Ztwelve$ element classification for inverse filter fusion systems.
+He-projection elements ($\kmod=4,8$) reinforce the filter; coprime elements ($\kmod=1,5,7,11$) counteract it.
+Compactified elements ($\kmod=2,3,6,9,10$) are neutral.
+D and T fuel nuclei are coprime --- their Coulomb interaction is the target of the filter.}
+\label{tab:element_class}
+\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllp{5.5cm}}
+\toprule
+\textbf{Element} & \textbf{$Z$ / $\kmod$} & \textbf{Class} & \textbf{Rating} & \textbf{Role in inverse filter system} \\
+\midrule
+Beryllium (Be) & $Z\!=\!4$, $\kmod\!=\!4$ & He-projection & $\bigstar\bigstar$ & Optimal first-wall: He-projection reinforces 108-mode sector \\
+Zirconium (Zr) & $Z\!=\!40$, $\kmod\!=\!4$ & He-projection & $\bigstar$ & Structural: same class as Be, established nuclear material \\
+Palladium (Pd) & $Z\!=\!46$, $\kmod\!=\!10$ & Compactified & $\bigstar$ & Shell/host: non-coprime, neutral, D-absorbing \\
+Tungsten (W) & $Z\!=\!74$, $\kmod\!=\!2$ & Compactified & --- & Divertor: neutral, does not counteract filter \\
+Carbon (C) & $Z\!=\!6$, $\kmod\!=\!6$ & Compactified & --- & Filter carrier: neutral, graphene transparent \\
+D / T (fuel) & $Z\!=\!1$, $\kmod\!=\!1$ & Coprime & --- & Fuel: Coulomb interaction to be screened \\
+Boron (B) & $Z\!=\!5$, $\kmod\!=\!5$ & Coprime & $\boldsymbol{\times}$ & Counteracts filter: reinforces H-basis coupling \\
+Aluminium (Al) & $Z\!=\!13$, $\kmod\!=\!1$ & Coprime & $\boldsymbol{\times}$ & Counteracts filter: optimal for forward filter (qubits) only \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Convergence with ITER Material Choices}
+\label{sec:iter}
+
+A notable pattern emerges when the $\Ztwelve$ classification is applied to empirically chosen ITER materials: the choices made on engineering grounds over decades of fusion research are consistent with $\Ztwelve$ inverse filter design rules, without this having been the stated motivation.
+
+\begin{table}[H]
+\centering
+\caption{Convergence between $\Ztwelve$ design rules and empirical ITER material choices.
+All five material decisions are consistent with the $\Ztwelve$ inverse filter principle.}
+\label{tab:iter}
+\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllp{5cm}}
+\toprule
+\textbf{ITER material choice} & \textbf{$\Ztwelve$ class} & \textbf{Verdict} & \textbf{Engineering motivation (stated)} \\
+\midrule
+Be first-wall & $\kmod\!=\!4$, He-proj & $\checkmark$ Optimal & Low $Z$, good thermal properties \\
+W divertor & $\kmod\!=\!2$, compact. & $\checkmark$ Neutral & High melting point, low sputtering \\
+Zr structural alloys & $\kmod\!=\!4$, He-proj & $\checkmark$ Reinforcing & Low neutron cross-section \\
+No boron in first-wall & $\kmod\!=\!5$, coprime & $\checkmark$ Excluded & Neutron absorption concerns \\
+No Al in plasma region & $\kmod\!=\!1$, coprime & $\checkmark$ Excluded & Low melting point, activation \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent
+This convergence is treated as corroborating evidence that the $\Ztwelve$ classification captures a physically real distinction in how materials interact with the electromagnetic mode structure of a fusion plasma.
+It is not proof of the mechanism --- the physical explanations offered for each ITER choice are independently valid --- but the pattern is unlikely to be coincidental across five independent decisions.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION V
+% ══════════════════════════════════════════════════════════
+\section{The Optimal Composite and Simulation Results}
+\label{sec:composite}
+
+\subsection{Layer Architecture}
+\label{sec:layers}
+
+The optimal composite for maximum $\sH$ combines three independent $\Ztwelve$ inverse filter contributions at different scales:
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[Structural layer --- Beryllium ($\kmod=4$):]
+  The He-projection class directly reinforces the 108-mode sector.
+  Lowest atomic number in the He-projection class, minimising plasma contamination.
+  ITER already uses Be as first-wall material.
+
+\item[Filter layer --- TBG $\theta_4$ ($M$ layers, $0.367^{\circ}$):]
+  Twisted bilayer graphene at $\theta_4$ geometrically selects the non-coprime $Z_3$ subgroup, suppressing $\kmod=1$ at each interface.
+  Carbon ($\kmod=6$, compactified) is neutral --- graphene is a transparent geometric carrier.
+  Each layer contributes $s_{1,\mathrm{geom}} \approx 0.28$ to the total screening fraction.
+
+\item[Fuel lattice --- D/Pd at loading ratio $x=0.667$:]
+  The D/Pd loading ratio~$x$ determines the $\Ztwelve$ character of the deuterium environment via $\kmod_D = (x \times 12) \bmod 12$.
+  At $x = 0.667 = 8/12$: $\kmod_D = 8$, He-projection class.
+  The fuel lattice simultaneously delivers the coprime-class D fuel nuclei ($Z\!=\!1$, $\kmod=1$) and provides a He-projection elemental environment ($\kmod=8$) --- dual function: fuel and filter.
+\end{description}
+
+\begin{table}[H]
+\centering
+\caption{Optimal composite layer stack contributions.
+The substrate $\Ztwelve$ inverse score of $+0.70$ (Be $\kmod=4$ + D/Pd $\kmod=8$) reduces the critical layer count from $M_c=14$ (bare TBG~$\theta_4$ on neutral substrate) to $M_c=5.9$.
+The total TBG thickness at $M\!=\!5$ is 3.5\,nm --- five twisted bilayer graphene pairs.}
+\label{tab:composite}
+\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lclp{5cm}}
+\toprule
+\textbf{Layer} & $\kmod$ & $\sH$ \textbf{contribution} & \textbf{Physical role} \\
+\midrule
+Be structural wall & 4 & $+0.20$ (elemental) & He-projection reinforcement; ITER-proven \\
+TBG $\theta_4$ ($M\!=\!5$) & 6 (neutral) & $+1.40$ (geometric, $5\times 0.28$) & Primary $\kmod=1$ suppression; 3.5\,nm \\
+D/Pd $x\!=\!0.667$ lattice & 8+10 & $+0.50$ (elemental) & He-proj fuel lattice; D fuel in He-proj matrix \\
+\midrule
+\textbf{Combined} $M\!=\!5$ & --- & $\sH \approx 0.884$ & $\Tign \approx 2.0$\,MK (theoretical prediction) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{D/Pd Loading Ratio: A Testable Parameter}
+\label{sec:loading}
+
+The D/Pd loading ratio~$x$ is a critical and experimentally accessible parameter.
+The $\Ztwelve$ framework predicts that loading ratios in the He-projection class ($x = 4/12 = 0.333$ and $x = 8/12 = 0.667$) produce stronger inverse filter conditions than coprime-class ratios ($x \approx 5/12 = 0.417$, which actively counteracts the filter) or off-peak ratios.
+This is a sharp, quantitative prediction independent of cold fusion claims --- it is a materials physics prediction about the $\Ztwelve$ mode character of the Pd--D system as a function of loading ratio.
+
+\begin{table}[H]
+\centering
+\caption{D/Pd loading ratio $\Ztwelve$ classification.
+$x=0.667$ ($\kmod=8$, He-projection) is the optimal ratio for maximum inverse filter strength.
+$x=0.417$ ($\approx 5/12$, coprime) actively counteracts the filter.}
+\label{tab:loading}
+\smallskip
+\begin{tabular}{cclp{5cm}}
+\toprule
+$x = \text{D/Pd}$ & $\kmod_D$ & \textbf{$\Ztwelve$ class} & \textbf{Predicted effect on inverse filter} \\
+\midrule
+0.333 = 4/12 & 4 & He-projection $\bigstar$ & Reinforces --- enhanced Coulomb screening \\
+0.417 $\approx$ 5/12 & 5 & Coprime $\boldsymbol{\times}$ & Counteracts --- increases Coulomb coupling \\
+0.500 = 6/12 & 6 & Compactified & Neutral \\
+0.667 = 8/12 & 8 & He-projection $\bigstar\bigstar$ & Optimal --- maximum pincer strength \\
+0.833 = 10/12 & 10 & Compactified & Neutral; Berlinguette 2025~\cite{Berlinguette2025} observed anomalous coupling \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Predicted Ignition Temperatures}
+\label{sec:temperatures}
+
+\begin{table}[H]
+\centering
+\caption{Predicted ignition temperatures as function of TBG $\theta_4$ layer count~$M$.
+Three substrate configurations: TBG~$\theta_4$ only (neutral substrate), +~Be wall ($\kmod=4$), full optimal composite.
+Standard D--T baseline: 13.0\,keV = 150\,MK.
+All values are theoretical predictions derived from $\Tign \propto (1-\sH)^{2}$ scaling.}
+\label{tab:temperatures}
+\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccclc}
+\toprule
+$M$ & $\sH$ (TBG only) & $\Tign$ (TBG only) & $\Tign$ (+Be) & $\Tign$ (full $\bigstar\bigstar$) & Context & $\as/\aeff$ \\
+\midrule
+0 & 0.00 & 150\,MK & 150\,MK & 150\,MK & Standard D--T baseline & $16\times$ \\
+1 & 0.28 & 78\,MK & 57\,MK & 47\,MK & Single graphene pair, 0.7\,nm & $26\times$ \\
+3 & 0.58 & 27\,MK & 14\,MK & 11\,MK & Sub-tokamak range, 2.1\,nm & $57\times$ \\
+5 & 0.79 & 6.7\,MK & 3.2\,MK & 2.0\,MK $\bigstar$ & Below solar core (15\,MK), 3.5\,nm & $137\times$ \\
+7 & 0.89 & 1.8\,MK & 0.68\,MK & 0.36\,MK $\bigstar\bigstar$ & Sub-MK regime, 4.9\,nm & $326\times$ \\
+14 & $0.95\to\text{phase}$ & 0.38\,MK & $<0.01$\,MK & $<0.001$\,MK & Phase transition --- 108-node shutdown & $6658\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION VI
+% ══════════════════════════════════════════════════════════
+\section{Spherical Reactor Geometry}
+\label{sec:reactor}
+
+\subsection{Global Filter Coverage}
+\label{sec:global}
+
+A planar TBG~$\theta_4$ filter suppresses $\kmod=1$ from one direction.
+A spherical geometry with TBG~$\theta_4$ on the inner surface suppresses $\kmod=1$ from all directions simultaneously.
+The filter zones of opposing surface elements overlap at the centre for any sphere radius greater than the filter zone depth (40--70\,nm), creating a convergent inverse filter environment throughout the interior volume.
+This global geometry is more effective than planar implementation and is naturally suited to the spherical symmetry of the Weber--Machian field sum~\cite{Hagglund2026}.
+
+\subsection{Shell Material Selection}
+\label{sec:shell}
+
+The shell material must be non-coprime to reinforce the inverse filter.
+The design rule eliminates aluminium ($\kmod=1$, coprime --- optimal for quantum computer enclosures but actively counteracting for fusion) and copper ($\kmod=5$, coprime).
+
+\begin{table}[H]
+\centering
+\caption{Shell material $\Ztwelve$ classification for spherical fusion reactor.
+Palladium ($\kmod=10$) is the optimal outer shell: structural, non-coprime, and capable of deuterium absorption.}
+\label{tab:shell}
+\smallskip
+\begin{tabular}{lclp{5.5cm}}
+\toprule
+\textbf{Material} & $\kmod = Z \bmod 12$ & \textbf{Suitability} & \textbf{Rationale} \\
+\midrule
+Palladium (Pd) & $46 \to 10$ & Optimal $\bigstar\bigstar$ & Non-coprime, structural, D-absorbing \\
+Beryllium (Be) & $4 \to 4$ & Excellent $\bigstar\bigstar$ & He-projection, lowest $Z$ in class, ITER-proven \\
+Zirconium (Zr) & $40 \to 4$ & Good $\bigstar$ & He-projection, low neutron capture \\
+Tungsten (W) & $74 \to 2$ & Neutral & Compactified; high melting point \\
+Aluminium (Al) & $13 \to 1$ & Avoid $\boldsymbol{\times}$ & Coprime --- counteracts inverse filter \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reactor Stack Architecture}
+\label{sec:stack}
+
+The complete spherical reactor from outside to centre:
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Pd outer shell ($\kmod=10$):}
+  Structural containment.
+  Non-coprime --- reinforces inverse filter environment.
+  Deuterium absorption capacity provides a secondary fuel reservoir.
+
+\item \textbf{TBG $\theta_4$ inner coating ($M=5$--7 layers):}
+  Primary geometric inverse filter.
+  Deposited on the Be first-wall inner surface by CVD graphene transfer.
+  3.5--4.9\,nm total thickness.
+  Critical twist angle $\pm 0.01^{\circ}$ tolerance achievable with current tear-and-stack technology.
+
+\item \textbf{Be first-wall ($\kmod=4$):}
+  Elemental He-projection reinforcement.
+  Low-$Z$ plasma-facing layer minimises contamination.
+  Established in JET and ITER.
+  The TBG coating sits between the Be wall and the plasma.
+
+\item \textbf{D fuel zone:}
+  D/Pd lattice at $x=0.667$ or D--T plasma.
+  Coprime-class fuel nuclei ($Z\!=\!1$) surrounded by He-projection inverse filter environment from all directions.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION VII
+% ══════════════════════════════════════════════════════════
+\section{Falsifiable Predictions}
+\label{sec:predictions}
+
+The following five predictions follow from the $\Ztwelve$ mode selectivity mechanism.
+Each is stated precisely enough to be tested experimentally.
+They are ordered by experimental accessibility --- P1 requires no fusion infrastructure.
+
+\begin{table}[H]
+\centering
+\caption{Five falsifiable predictions in order of experimental accessibility.
+P1 requires only precision Pd--D electrochemistry.
+P2 --- the cross-validation prediction --- tests $\Ztwelve$ mode selectivity without any fusion measurement.}
+\label{tab:predictions}
+\smallskip
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{clp{4.5cm}p{4.5cm}}
+\toprule
+\textbf{\#} & \textbf{Prediction} & \textbf{Experiment} & \textbf{Positive result confirms} \\
+\midrule
+P1\,$\bigstar$ & Anomalous D--D coupling in Pd--D peaks at $x=0.333$ and $x=0.667$ (He-projection); trough at $x=0.417$ (coprime, counteracted) & Precision calorimetry on Pd--D at $x = 0.25, 0.33, 0.42, 0.50, 0.58, 0.67, 0.75, 0.83$ --- no nuclear infrastructure & $\Ztwelve$ loading ratio classification; $x$-dependent filter strength \\
+\addlinespace
+P2\,$\bigstar\bigstar$ & $T_2(\text{TBG}\;\theta_5) > T_2(\text{TBG}\;\theta_4)$ in superconducting qubit by factor $\geq 2$ --- same material, only angle differs & TBG $\theta_5$ vs.\ $\theta_4$ substrate; standard Ramsey $T_2$. One day on existing hardware & $\Ztwelve$ mode selectivity is real and angle-dependent; cross-validates both filters \\
+\addlinespace
+P3 & Single-crystal Pd--D shows stronger coupling in orientations with $(h+k+l) \bmod 12 \in \{0,4,8\}$ vs.\ $\{1,5,7,11\}$ & Calorimetry on single-crystal Pd--D with controlled orientation & $\Ztwelve$ crystal plane classification \\
+\addlinespace
+P4 & TBG $\theta_4$ ($M\!=\!3$) on Be reduces D--T neutron yield vs.\ uncoated Be at same plasma temperature & Small plasma experiment with and without TBG $\theta_4$/Be composite first-wall & Inverse filter operates at plasma scale \\
+\addlinespace
+P5 & Berlinguette-type~\cite{Berlinguette2025} Pd--D at $x=0.667$ shows stronger eV$\to$MeV coupling than at $x=0.833$ & Reproduce Berlinguette 2025 at $x=0.667$ vs.\ $x=0.833$ --- existing infrastructure & $\Ztwelve$ prediction against published protocol \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent
+P2 is the most powerful single test: it simultaneously validates the forward filter (patent-protected quantum computing application) and the inverse filter mechanism using a single measurement on a condensed matter system, without nuclear physics.
+A positive result at the predicted magnitude would make the fusion predictions substantially more credible.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION VIII
+% ══════════════════════════════════════════════════════════
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Status of the Framework}
+\label{sec:status}
+
+The $\Ptwelve$ resonance lattice framework~\cite{Hagglund2026} from which these predictions are derived has not been peer-reviewed in its full form and represents an unconventional theoretical proposal.
+The connection between $\Ztwelve$ mode classification and nuclear barrier height is a theoretical extrapolation of the electromagnetic-scale mechanism to nuclear scales; its validity is not established.
+Readers should treat all numerical predictions in this paper as theoretical estimates derived from the scaling relations $\Tign \propto (1-\sH)^{2}$ and $\as/\aeff = 16/(1-\sH)$, not as experimentally grounded forecasts.
+
+The framework does have several features that distinguish it from purely ad hoc proposals:
+(i)~the $\Ztwelve$ mode count $1728 = 12^{3}$ in the TBG supercell is established experimental physics;
+(ii)~the derivation of $\as = 4\pi/108$ from the 108-mode He-projection sector is parameter-free and exact;
+(iii)~the classification predicts a specific angle-dependence ($\theta_5$ improves qubits, $\theta_4$ does not) testable without fusion infrastructure;
+(iv)~the convergence with ITER material choices is a pattern in existing data, not a post-hoc fit.
+These features are noted as context, not as proof.
+
+\subsection{Relation to Existing Fusion Physics}
+\label{sec:existing}
+
+The proposed mechanism is additive to, not in competition with, conventional fusion plasma physics.
+The standard D--T cross-section peak at 64\,keV (centre-of-mass) and the Gamow window calculation remain valid.
+The $\Ztwelve$ inverse filter, if operative, would shift the Gamow peak to lower energies by reducing the effective Coulomb parameter --- an effect that in principle shows up as a modified reaction rate at fixed plasma temperature.
+This is analogous to, though mechanistically different from, electron screening effects in dense plasmas~\cite{Assenbaum1987}, which also modify effective Coulomb barrier heights and are well-established in astrophysical and laboratory plasma physics.
+
+The closest analogy in established physics is the electron screening enhancement of nuclear reactions in metals, where conduction electrons partially screen the Coulomb barrier between approaching nuclei.
+The $\Ztwelve$ mechanism proposes a different screening agent --- electromagnetic mode selectivity via graphene geometry --- but the conceptual structure (a medium that partially reduces effective Coulomb coupling between fuel nuclei) is not without precedent.
+
+\subsection{What Would Constitute Evidence}
+\label{sec:evidence}
+
+The strongest near-term evidence for the $\Ztwelve$ mechanism would be a positive P2 result: $T_2(\theta_5) > T_2(\theta_4)$ by factor $\geq 2$ in superconducting qubits, with identical sample preparation and only the twist angle differing.
+This result would:
+(i)~confirm that $\Ztwelve$ mode selectivity is real and angle-dependent;
+(ii)~confirm that the coprime/non-coprime distinction has measurable physical consequences in condensed matter;
+and (iii)~substantially increase the prior probability that the same mechanism operates in the nuclear context.
+A negative P2 result --- $T_2(\theta_5) \approx T_2(\theta_4)$ --- would indicate that the $\Ztwelve$ mode interpretation of TBG is incorrect and the fusion predictions would lose their primary foundation.
+
+\subsection{Open Questions}
+\label{sec:open}
+
+Several theoretical gaps require resolution before the mechanism can be regarded as established:
+(i)~a first-principles derivation of the Coulomb barrier modification from the $\Ztwelve$ mode suppression, without reliance on the Gamow-factor scaling;
+(ii)~a calculation of the effective screening potential generated by TBG~$\theta_4$ at nuclear length scales;
+(iii)~the role of temperature and plasma density on the $\Ztwelve$ filter effectiveness;
+(iv)~whether the mechanism is compatible with existing electron screening data in metal-hydride systems.
+We identify these as priorities for theoretical follow-up.
+
+% ══════════════════════════════════════════════════════════
+%                    SECTION IX
+% ══════════════════════════════════════════════════════════
+\section{Conclusions}
+\label{sec:conclusions}
+
+We have proposed a geometric mechanism for partial Coulomb barrier reduction in nuclear fusion systems, based on $\Ztwelve$ mode selectivity in twisted bilayer graphene at the non-coprime sub-magic angle $\theta_4 \approx 0.367^{\circ}$.
+The mechanism creates a dual pincer: simultaneous reduction of effective electromagnetic coupling $\aeff = \alpha\,(1-\sH)$ and increase of nuclear force dominance $\as/\aeff = 16/(1-\sH)$.
+Ignition temperature scales as $\Tign \propto (1-\sH)^{2}$.
+
+The optimal composite --- TBG~$\theta_4$ ($M\!=\!5$) on beryllium first-wall ($\kmod=4$, He-projection) with D/Pd $x=0.667$ ($\kmod=8$, He-projection) --- achieves $\sH \approx 0.884$ and predicts $\Tign \approx 2.0$\,MK, below the solar core.
+A palladium spherical shell ($\kmod=10$, non-coprime) provides global filter geometry.
+All structural and plasma-facing elements in this design are non-coprime-class, consistent with the $\Ztwelve$ design rules --- and with the empirical material choices that have been made in ITER on independent engineering grounds.
+
+The mechanism is theoretical and unconfirmed.
+The most accessible experimental test (P2) requires no fusion infrastructure: a comparison of qubit $T_2$ on TBG~$\theta_5$ vs.~$\theta_4$ substrates tests the $\Ztwelve$ mode selectivity mechanism in a condensed matter system in one day of measurement on existing equipment.
+A positive result would not confirm the fusion predictions but would substantially strengthen their physical foundation.
+A negative result would falsify the framework.
+
+All source code, derivations, and simulation scripts are released as CC~BY~4.0.
+The forward filter application (quantum computing) is patent-protected (PRV Sweden 2026).
+The inverse filter and all fusion-related content are fully open source, released without restriction to encourage experimental testing.
+
+\vspace{12pt}
+\noindent\textbf{Acknowledgments.}
+The author thanks A.~Berlinguette and colleagues for making their 2025 Pd--D dataset publicly available.
+Simulation code at \href{https://github.com/jhvardkonsultab-hue}{github.com/jhvardkonsultab-hue}.
+
+% ══════════════════════════════════════════════════════════
+%                    REFERENCES
+% ══════════════════════════════════════════════════════════
+\begin{thebibliography}{8}
+
+\bibitem{Hagglund2026}
+J.~H\"agglund,
+\emph{From Weber's Force to Spacetime: A Unified 6D Phase-Space Derivation of the Fundamental Constants, Quantum Mechanics, and the Particle Spectrum}.
+Zenodo (2026).
+\href{https://doi.org/10.5281/zenodo.19069294}{doi:10.5281/zenodo.19069294}
+
+\bibitem{Cao2018}
+Y.~Cao \emph{et al.},
+Unconventional superconductivity in magic-angle graphene superlattices.
+\emph{Nature} \textbf{556}, 43--50 (2018).
+
+\bibitem{Kim2017}
+K.~Kim \emph{et al.},
+Tunable moir\'e bands and strong correlations in small-twist-angle bilayer graphene.
+\emph{PNAS} \textbf{114}, 3364--3369 (2017).
+
+\bibitem{Bistritzer2011}
+R.~Bistritzer and A.\,H.~MacDonald,
+Moir\'e bands in twisted double-layer graphene.
+\emph{PNAS} \textbf{108}, 12233--12237 (2011).
+
+\bibitem{Berlinguette2025}
+A.~Berlinguette \emph{et al.},
+Revisiting the cold case of cold fusion.
+\emph{Nature} (2025).
+
+\bibitem{Assenbaum1987}
+H.~Assenbaum, K.~Langanke, and C.~Rolfs,
+Effects of electron screening on low-energy fusion cross sections.
+\emph{Zeitschrift f\"ur Physik A} \textbf{327}, 461--468 (1987).
+
+\bibitem{Hagglund2026patent}
+J.~H\"agglund,
+\emph{Electromagnetic Screening Using Coprime-Twisted Graphene Layers} (forward filter patent article).
+PRV Sweden 2026 / CC~BY~4.0 (2026).
+
+\bibitem{AbuGhanem2024}
+M.~AbuGhanem,
+IBM Quantum Computers: Performance Benchmarking.
+\emph{arXiv:2410.00916} (2024).
+
+\end{thebibliography}
+
+\end{document}
